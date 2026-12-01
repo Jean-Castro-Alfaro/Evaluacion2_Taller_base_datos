@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingreso de datos | Sistema de Gestión Académica</title>
+    <style>
+        :root {
+            font-family: Arial, "Segoe UI", sans-serif;
+            color: #263238;
+            background: #edf0f4;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 2rem 1rem; }
+        .sheet {
+            width: min(100%, 980px);
+            margin: 0 auto;
+            padding: clamp(1.25rem, 5vw, 3.5rem);
+            background: #fff;
+            box-shadow: 0 2px 12px #172b4d18;
+        }
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .eyebrow {
+            margin: 0 0 .45rem;
+            color: #2f65bd;
+            font-size: .82rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        h1 { margin: 0; color: #172b4d; font-size: clamp(1.6rem, 4vw, 2rem); }
+        .metadata { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+        .metadata span {
+            padding: .25rem .45rem;
+            color: #2456a6;
+            background: #eaf1ff;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            padding: .55rem .75rem;
+            color: #2456a6;
+            border: 1px solid #2f65bd;
+            text-decoration: none;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+        .back-link:hover { color: #fff; background: #2456a6; }
+        .context {
+            margin: 1.25rem 0 1.75rem;
+            padding: .9rem 1rem;
+            border: 1px solid #d5dce5;
+            border-left: 4px solid #3478df;
+            background: #f5f7f9;
+        }
+        .context strong { display: block; margin-bottom: .35rem; }
+        .context p { margin: 0; line-height: 1.5; }
+        .messages { padding: 0; list-style: none; }
+        .messages li { margin-bottom: .75rem; padding: .75rem 1rem; }
+        .success { color: #155b36; background: #e4f3e9; }
+        .error { color: #8d2222; background: #fbe8e8; }
+        .sections { display: grid; gap: 1.35rem; }
+        .form-section { padding-bottom: 1.25rem; border-bottom: 1px solid #cbd3dd; }
+        .section-heading {
+            margin: 0 0 .9rem;
+            padding-bottom: .35rem;
+            color: #214578;
+            border-bottom: 2px solid #3c78d8;
+            font-size: 1.1rem;
+        }
+        .section-number { color: #3478df; }
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+            gap: .2rem 1rem;
+        }
+        .field { margin-bottom: .75rem; }
+        label { display: block; margin-bottom: .35rem; color: #263238; font-weight: 600; }
+        input, select {
+            width: 100%;
+            min-height: 2.45rem;
+            padding: .5rem .65rem;
+            border: 1px solid #aeb9c7;
+            border-radius: 2px;
+            background: white;
+            color: inherit;
+            font: inherit;
+        }
+        input:focus, select:focus { outline: 2px solid #8bb5f0; border-color: #3478df; }
+        input[type="checkbox"] { width: auto; min-height: auto; }
+        .field ul { margin: .4rem 0 0; padding-left: 1.2rem; color: #a32626; }
+        .checklist { list-style: none; padding: 0; }
+        .checklist li { margin: .45rem 0; }
+        .checklist label { display: flex; align-items: center; gap: .55rem; font-weight: 400; }
+        .field small { display: block; margin-top: .3rem; color: #657386; }
+        button {
+            padding: .65rem .95rem;
+            color: #fff;
+            border: 1px solid #2456a6;
+            border-radius: 2px;
+            background: #2456a6;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #173b67; }
+        @media (max-width: 620px) {
+            body { padding: 0; }
+            .sheet { box-shadow: none; }
+            .page-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <main class="sheet">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Institución Educativa · Registro institucional</p>
+                <h1>Ingreso de datos académicos</h1>
+                <div class="metadata">
+                    <span>Catálogos y relaciones</span>
+                    <span>Acceso para personal autorizado</span>
+                </div>
+            </div>
+            <a class="back-link" href="{% url 'home' %}">Volver al panel</a>
+        </header>
+
+        <aside class="context">
+            <strong>Estructura de registro</strong>
+            <p>
+                Registra primero jefaturas, tipos de sala, salas, docentes y bloques.
+                Luego agrega asignaturas, carreras y alumnos; al final puedes vincular
+                asignaturas con carreras.
+            </p>
+        </aside>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="sections">
+            {% for section in sections %}
+                <section class="form-section">
+                    <h2 class="section-heading">
+                        <span class="section-number">{{ forloop.counter }}.</span>
+                        {{ section.title }}
+                    </h2>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="{{ section.key }}">
+                        {{ section.form.non_field_errors }}
+                        <div class="fields">
+                            {% for field in section.form %}
+                                <div class="field{% if field.field.widget.allow_multiple_selected %} checklist{% endif %}">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                    {{ field.errors }}
+                                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit">Guardar {{ section.title|lower }}</button>
+                    </form>
+                </section>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

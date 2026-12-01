@@ -1,0 +1,171 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Sistema de Gestión Académica') }}{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Institución Educativa') }}</a></div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        color-scheme: light;
+        --academic-ink: #263238;
+        --academic-navy: #172b4d;
+        --academic-blue: #2456a6;
+        --academic-line: #cbd3dd;
+        --academic-paper: #fff;
+        --academic-surface: #f5f7f9;
+    }
+    html, body { color: var(--academic-ink); background: #edf0f4; font-family: Arial, "Segoe UI", sans-serif; }
+    #container { min-width: 320px; background: #edf0f4; }
+    #header {
+        min-height: 64px;
+        padding: 12px clamp(16px, 4vw, 48px);
+        color: var(--academic-navy);
+        background: var(--academic-paper);
+        border-bottom: 2px solid #3c78d8;
+        box-shadow: none;
+    }
+    #branding h1, #branding h1 a, #branding a:link, #branding a:visited {
+        color: var(--academic-navy);
+        font-size: 20px;
+        font-weight: 700;
+    }
+    #user-tools { color: #52647e; font-size: 12px; }
+    #user-tools a:link, #user-tools a:visited { color: var(--academic-blue); }
+    #user-tools button {
+        padding: 4px 8px;
+        color: var(--academic-blue);
+        border: 1px solid var(--academic-blue);
+        border-radius: 2px;
+        background: white;
+    }
+    .breadcrumbs {
+        padding: 10px clamp(16px, 4vw, 48px);
+        color: #52647e;
+        background: var(--academic-surface);
+        border-bottom: 1px solid var(--academic-line);
+    }
+    .breadcrumbs a { color: var(--academic-blue); }
+    .main { background: #edf0f4; }
+    #nav-sidebar {
+        background: var(--academic-paper);
+        border-right: 1px solid var(--academic-line);
+    }
+    #nav-sidebar a:link, #nav-sidebar a:visited { color: var(--academic-blue); }
+    .content { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px); }
+    #content {
+        padding: clamp(16px, 3vw, 32px);
+        background: var(--academic-paper);
+        border: 1px solid #d5dce5;
+        box-shadow: 0 2px 12px #172b4d18;
+    }
+    #content h1, #content h2, #content h3 { color: var(--academic-navy); }
+    #content h1 {
+        padding-bottom: 8px;
+        border-bottom: 2px solid #3c78d8;
+        font-size: 22px;
+    }
+    a:link, a:visited { color: var(--academic-blue); }
+    .module, .inline-group {
+        border: 1px solid var(--academic-line);
+        border-radius: 0;
+        background: var(--academic-paper);
+        box-shadow: none;
+    }
+    .module h2, .module caption, .inline-group h2 {
+        color: var(--academic-navy);
+        background: var(--academic-paper);
+        border-bottom: 2px solid #3c78d8;
+    }
+    .module caption a:link, .module caption a:visited,
+    .module thead th a:link, .module thead th a:visited {
+        color: var(--academic-navy);
+    }
+    table { border-collapse: collapse; }
+    th, td { border-color: var(--academic-line); }
+    thead th, .module thead th {
+        color: var(--academic-navy);
+        background: #edf2f8;
+    }
+    tr:nth-child(even) { background: #fafbfd; }
+    input, select, textarea, .vTextField, .vLargeTextField {
+        border: 1px solid #aeb9c7;
+        border-radius: 2px;
+        box-shadow: none;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #3478df;
+        outline: 2px solid #8bb5f0;
+    }
+    .submit-row, .form-row {
+        background: var(--academic-surface);
+        border-color: var(--academic-line);
+    }
+    .button, input[type="submit"], input[type="button"], .submit-row input {
+        color: white;
+        border: 1px solid var(--academic-blue);
+        border-radius: 2px;
+        background: var(--academic-blue);
+    }
+    .button:hover, input[type="submit"]:hover, input[type="button"]:hover {
+        background: #173b67;
+    }
+    .messagelist li { border-radius: 0; box-shadow: none; }
+    #footer { background: #edf0f4; }
+    body.login { background: #edf0f4; }
+    .login #container { width: 100%; max-width: 100%; margin: 0 auto; padding-top: 6vh; background: transparent; }
+    .login #header {
+        display: block;
+        width: min(100% - 32px, 394px);
+        min-height: 0;
+        margin: 0 auto;
+        padding: 22px 18px;
+        text-align: center;
+        border: 1px solid #d5dce5;
+        border-bottom: 2px solid #3c78d8;
+    }
+    .login .main { width: min(100% - 32px, 394px); margin: 0 auto; background: transparent; }
+    .login .content { padding: 20px 0; }
+    .login #content {
+        padding: 22px 20px;
+        border: 1px solid #d5dce5;
+        background: white;
+        box-shadow: 0 2px 12px #172b4d18;
+    }
+    .login #login-form .form-row {
+        display: block;
+        padding: 8px 0;
+        border: 0;
+        background: white;
+    }
+    .login #login-form .form-row label { display: block; margin-bottom: 6px; color: var(--academic-ink); }
+    .login #login-form .form-row input {
+        width: 100%;
+        min-height: 38px;
+        padding: 7px 9px;
+        border: 1px solid #aeb9c7;
+        border-radius: 2px;
+    }
+    .login .submit-row {
+        margin: 10px 0 0;
+        padding: 12px 0 0;
+        text-align: center;
+        border: 0;
+        border-top: 1px solid var(--academic-line);
+        background: white;
+        box-shadow: none;
+    }
+    .login .submit-row input {
+        float: none;
+        margin: 0;
+        padding: 9px 18px;
+        color: white;
+        border: 1px solid var(--academic-blue);
+        border-radius: 2px;
+        background: var(--academic-blue);
+    }
+</style>
+{% endblock %}
